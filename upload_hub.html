@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="ur">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>My Upload Hub</title>
+  <style>
+    :root { --ink:#172033; --muted:#667085; --brand:#3157d5; --bg:#f4f6fb; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:Arial, sans-serif; color:var(--ink); background:var(--bg); }
+    header { background:linear-gradient(120deg,#203a8f,#5378ed); color:white; padding:38px 20px; text-align:center; }
+    header h1 { margin:0 0 10px; font-size:clamp(28px,5vw,42px); }
+    header p { margin:0; opacity:.9; }
+    main { max-width:1000px; margin:28px auto; padding:0 16px 40px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(280px,1fr)); gap:18px; }
+    .card { background:white; border-radius:16px; padding:22px; box-shadow:0 5px 22px #18264a0d; }
+    h2 { margin:0 0 16px; font-size:21px; }
+    label { display:block; font-weight:600; margin:12px 0 7px; }
+    input[type="text"], textarea, input[type="file"] { width:100%; padding:11px; border:1px solid #d6dbea; border-radius:9px; font:inherit; }
+    textarea { min-height:115px; resize:vertical; }
+    button { border:0; border-radius:9px; background:var(--brand); color:white; padding:11px 16px; font-weight:700; cursor:pointer; margin-top:12px; }
+    button:hover { filter:brightness(.94); }
+    .hint { color:var(--muted); font-size:13px; line-height:1.5; }
+    .items { display:grid; gap:12px; margin-top:16px; }
+    .item { border:1px solid #e5e9f2; border-radius:11px; padding:12px; overflow-wrap:anywhere; }
+    .item img { display:block; max-width:100%; max-height:220px; object-fit:contain; margin-top:10px; border-radius:8px; }
+    .item a { color:var(--brand); }
+    .empty { color:var(--muted); font-size:14px; }
+    footer { text-align:center; color:var(--muted); padding:20px; font-size:13px; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>My Upload Hub</h1>
+    <p>Pictures, files aur articles aik jagah</p>
+  </header>
+
+  <main>
+    <div class="grid">
+      <section class="card">
+        <h2>📷 Pictures Upload Karein</h2>
+        <label for="pictures">Tasveer select karein</label>
+        <input id="pictures" type="file" accept="image/*" multiple>
+        <button onclick="showPictures()">Pictures dikhayein</button>
+        <div id="pictureList" class="items"><p class="empty">Abhi koi picture select nahi hui.</p></div>
+      </section>
+
+      <section class="card">
+        <h2>📁 Files Upload Karein</h2>
+        <label for="files">File select karein</label>
+        <input id="files" type="file" multiple>
+        <button onclick="showFiles()">Files dikhayein</button>
+        <div id="fileList" class="items"><p class="empty">Abhi koi file select nahi hui.</p></div>
+      </section>
+    </div>
+
+    <section class="card" style="margin-top:18px">
+      <h2>📝 Article Publish Karein</h2>
+      <label for="articleTitle">Article ka title</label>
+      <input id="articleTitle" type="text" placeholder="Title likhein">
+      <label for="articleBody">Article</label>
+      <textarea id="articleBody" placeholder="Apna article yahan likhein..."></textarea>
+      <button onclick="publishArticle()">Article publish karein</button>
+      <div id="articleList" class="items"><p class="empty">Abhi koi article publish nahi hua.</p></div>
+    </section>
+
+    <p class="hint" style="margin-top:18px">Note: Yeh starter demo hai. Uploads aur articles filhaal sirf isi browser tab mein dikhte hain; website par doosre logon ke liye permanently save ya share nahi hote. Public uploads ke liye backend, database aur secure file storage connect karna hoga.</p>
+  </main>
+  <footer>My Upload Hub • Starter Website</footer>
+
+  <script>
+    function showPictures() {
+      const input = document.getElementById('pictures');
+      const area = document.getElementById('pictureList');
+      area.replaceChildren();
+      if (!input.files.length) { area.textContent = 'Pehle picture select karein.'; return; }
+      [...input.files].forEach(file => {
+        const box = document.createElement('div'); box.className = 'item';
+        const title = document.createElement('div'); title.textContent = file.name;
+        const img = document.createElement('img'); img.src = URL.createObjectURL(file); img.alt = file.name;
+        box.append(title, img); area.append(box);
+      });
+    }
+
+    function showFiles() {
+      const input = document.getElementById('files');
+      const area = document.getElementById('fileList');
+      area.replaceChildren();
+      if (!input.files.length) { area.textContent = 'Pehle file select karein.'; return; }
+      [...input.files].forEach(file => {
+        const box = document.createElement('div'); box.className = 'item';
+        const name = document.createElement('strong'); name.textContent = file.name;
+        const size = document.createElement('p'); size.className = 'hint';
+        size.textContent = `${(file.size / 1024).toFixed(1)} KB`;
+        box.append(name, size); area.append(box);
+      });
+    }
+
+    function publishArticle() {
+      const title = document.getElementById('articleTitle').value.trim();
+      const body = document.getElementById('articleBody').value.trim();
+      const area = document.getElementById('articleList');
+      if (!title || !body) { alert('Title aur article dono likhein.'); return; }
+      if (area.querySelector('.empty')) area.replaceChildren();
+      const box = document.createElement('article'); box.className = 'item';
+      const heading = document.createElement('h3'); heading.textContent = title;
+      const paragraph = document.createElement('p'); paragraph.style.whiteSpace = 'pre-wrap'; paragraph.textContent = body;
+      box.append(heading, paragraph); area.prepend(box);
+      document.getElementById('articleTitle').value = '';
+      document.getElementById('articleBody').value = '';
+    }
+  </script>
+</body>
+</html>
